@@ -25,6 +25,15 @@ app.use(
 );
 app.use(express.json());
 
+app.use('/api', async (_req, _res, next) => {
+  try {
+    await connectDB(process.env.MONGODB_URI);
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
@@ -52,7 +61,7 @@ async function startServer() {
   }
 }
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   startServer();
 }
 
